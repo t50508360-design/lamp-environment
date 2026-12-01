@@ -364,6 +364,36 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
+#### 10-5. MySQLの登録情報変更
+
+ドメイン名の変更に合わせて、MySQLのデータベース `hbtask` にあるテーブル `meibo` の登録情報を更新しました。
+
+`number` が `1` のレコードについて、氏名を変更しました。
+
+```sql
+UPDATE hbtask.meibo
+SET username = 'yamaguchiakito'
+WHERE number = 1;
+
+SELECT * FROM hbtask.meibo;
+```
+
+`SELECT` 文を実行し、更新した内容が反映されていることを確認しました。
+
+#### 10-6. WordPressのURL設定変更
+
+WordPressの設置先ドメインを変更したため、データベース `wordpress` の `wp_options` テーブルにある `siteurl` と `home` を更新しました。
+
+```bash
+sudo mysql wordpress -e "UPDATE wp_options SET option_value = 'http\://yamaguchi-hbtask.local/blog' WHERE option_name IN ('siteurl', 'home');"
+```
+
+続いて、設定が正しく変更されたことを確認しました。
+
+```bash
+sudo mysql wordpress -e "SELECT option_name, option_value FROM wp_options WHERE option_name IN ('siteurl', 'home');"
+```
+
 ## 学んだこと・工夫したこと
 
 - VirtualHostを利用することで、1つのApacheサーバー上で複数のWebサイトを公開できることを学びました。

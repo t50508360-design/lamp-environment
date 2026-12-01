@@ -69,6 +69,14 @@ Ubuntu環境にApache、MySQL、PHPを導入し、Webサーバーとデータベ
 
 ![WordPress](スクリーンショット%20WordPress.png)
 
+### ドメイン名の変更
+
+Apache・PHP・MySQL・WordPressの構築と動作確認を、初期動作確認用のドメイン名（xxx-hbtask.local、yyy-hbtask.local）で行いました。
+
+その後、課題の指定に合わせて、名字側と名前側のドメイン名に変更しました。
+
+ApacheのVirtualHost設定ファイル、Webサイトのディレクトリ、`/etc/hosts`の記述などを修正し、変更後のドメイン名でも正常にアクセスできることを確認しました。
+
 ## 発生した問題と解決
 
 ### 1. 日本語の文字化け

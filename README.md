@@ -306,6 +306,64 @@ sudo a2enmod rewrite
 sudo systemctl restart apache2
 ```
 
+### 10. ドメイン名およびMySQL設定の変更
+
+初期構築では、仮のドメイン名として `xxx-hbtask.local` と `yyy-hbtask.local` を使用していました。
+
+課題の指定に合わせ、最終的なドメイン名を以下のように変更しました。
+
+- `xxx-hbtask.local` → `yamaguchi-hbtask.local`
+- `yyy-hbtask.local` → `akito-hbtask.local`
+
+#### 10-1. 設定ファイルのバックアップ
+
+変更前の設定を復元できるように、hostsファイルとApacheのVirtualHost設定ファイルをバックアップしました。
+
+```bash
+sudo cp /etc/hosts /etc/hosts.bak
+sudo cp /etc/apache2/sites-available/xxx-hbtask.conf /etc/apache2/sites-available/xxx-hbtask.conf.bak
+sudo cp /etc/apache2/sites-available/yyy-hbtask.conf /etc/apache2/sites-available/yyy-hbtask.conf.bak
+```
+
+#### 10-2. 既存サイトの無効化と名称変更
+
+設定を変更するため、既存のVirtualHostを無効化しました。
+
+```bash
+sudo a2dissite xxx-hbtask.conf yyy-hbtask.conf
+```
+
+続いて、WebサイトのディレクトリとApacheの設定ファイルを、最終的なドメイン名に合わせて変更しました。
+
+```bash
+sudo mv /var/www/xxx-hbtask /var/www/yamaguchi-hbtask
+sudo mv /var/www/yyy-hbtask /var/www/akito-hbtask
+
+sudo mv /etc/apache2/sites-available/xxx-hbtask.conf /etc/apache2/sites-available/yamaguchi-hbtask.conf
+sudo mv /etc/apache2/sites-available/yyy-hbtask.conf /etc/apache2/sites-available/akito-hbtask.conf
+```
+
+#### 10-3. hostsファイルの変更
+
+旧ドメインの登録を削除し、新しいドメイン名を登録しました。
+
+```bash
+sudo sed -i '/xxx-hbtask.local/d; /yyy-hbtask.local/d' /etc/hosts
+
+echo "127.0.0.1 yamaguchi-hbtask.local" | sudo tee -a /etc/hosts
+echo "127.0.0.1 akito-hbtask.local" | sudo tee -a /etc/hosts
+```
+
+#### 10-4. Apache設定の有効化と反映
+
+変更後のVirtualHost設定を有効化し、設定ファイルの構文を確認してからApacheに反映しました。
+
+```bash
+sudo a2ensite yamaguchi-hbtask.conf akito-hbtask.conf
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
 ## 学んだこと・工夫したこと
 
 - VirtualHostを利用することで、1つのApacheサーバー上で複数のWebサイトを公開できることを学びました。

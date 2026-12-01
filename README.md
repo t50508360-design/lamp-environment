@@ -114,6 +114,180 @@ PHPからデータベースの情報を取得し、Webページに表示でき�
 
 ![データベース連携の表示](スクリーンショット%20名前表示.png)
 
+## 主なコマンド操作
+
+実際の構築作業で使用した主なコマンドを、工程ごとに整理しています。
+
+### 1. OSの更新・時刻同期
+
+```bash
+sudo apt update
+sudo apt install chrony
+```
+
+Chronyの設定ファイル `/etc/chrony/chrony.conf` を編集し、指定されたNTPサーバーを設定しました。
+
+```conf
+server ntp1.jst.mfeed.ad.jp iburst
+server ntp2.jst.mfeed.ad.jp iburst
+server ntp3.jst.mfeed.ad.jp iburst
+```
+
+設定後、サービスを有効化・起動し、時刻同期の状態を確認しました。
+
+```bash
+sudo systemctl enable --now chrony
+chronyc sources -v
+sudo systemctl restart chrony
+timedatectl
+```
+
+### 2. ファイアウォールの設定
+
+```bash
+sudo ufw status verbose
+sudo ufw allow 80/tcp
+sudo ufw enable
+```
+
+HTTP通信に使用する80番ポートを許可し、UFWを有効化しました。
+
+### 3. Apacheのインストール・起動
+
+```bash
+sudo apt install apache2
+sudo systemctl enable --now apache2
+systemctl status apache2 --no-pager
+```
+
+Apacheをインストールし、自動起動を設定しました。
+
+`curl`を使用してローカル環境からWebサーバーにアクセスできることも確認しました。
+
+```bash
+sudo apt install curl
+curl http://localhost
+```
+
+### 4. MySQLのインストール
+
+```bash
+sudo apt install mysql-server
+systemctl status mysql --no-pager
+sudo mysql
+```
+
+MySQLをインストールし、サービスの状態を確認した後、MySQLにログインしてデータベースの設定を行いました。
+
+### 5. PHPのインストール
+
+```bash
+sudo apt install software-properties-common
+sudo add-apt-repository ppa:ondrej/php
+sudo apt update
+sudo apt install php7.4 libapache2-mod-php7.4 php7.4-mysql
+php -v
+```
+
+PHP 7.4とApache・MySQLとの連携に必要なパッケージをインストールしました。
+
+PHPの動作確認用ファイルを作成しました。
+
+```php
+<?php
+phpinfo();
+?>
+```
+
+作成後、Apacheを再起動し、ブラウザからPHPの情報が表示されることを確認しました。
+
+```bash
+sudo systemctl restart apache2
+```
+
+### 6. VirtualHostの設定
+
+Webサイトごとのドキュメントルートを作成しました。
+
+```bash
+sudo mkdir -p /var/www/xxx-hbtask
+sudo mkdir -p /var/www/yyy-hbtask
+```
+
+それぞれのディレクトリにHTMLファイルを配置し、ApacheのVirtualHost設定ファイルを作成しました。
+
+設定ファイルの配置先：
+
+- `/etc/apache2/sites-available/xxx-hbtask.conf`
+- `/etc/apache2/sites-available/yyy-hbtask.conf`
+
+設定後、サイトを有効化し、設定ファイルの構文を確認してApacheに反映しました。
+
+```bash
+sudo a2ensite xxx-hbtask.conf yyy-hbtask.conf
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+```
+
+### 7. hostsファイルの設定
+
+`/etc/hosts`にローカルドメインとIPアドレスの対応を追加しました。
+
+```text
+127.0.0.1 xxx-hbtask.local
+127.0.0.1 yyy-hbtask.local
+```
+
+これにより、設定したドメイン名で各Webサイトにアクセスできるようにしました。
+
+### 8. PHPとMySQLの連携
+
+PHPからMySQLに接続し、`meibo`テーブルからデータを取得するプログラムを作成しました。
+
+```php
+<?php
+$conn = new mysqli("localhost", "hbuser", "YOUR_PASSWORD", "hbtask");
+
+if ($conn->connect_error) {
+    die("DB connection failed: " . $conn->connect_error);
+}
+
+$result = $conn->query("SELECT username FROM meibo WHERE number = 1");
+$row = $result->fetch_assoc();
+
+echo "私の名前は " . htmlspecialchars($row["username"], ENT_QUOTES, "UTF-8") . " です。";
+
+$conn->close();
+?>
+```
+
+※パスワードは公開しないよう、サンプルでは伏せています。
+
+### 9. WordPressの導入
+
+WordPress公式サイトからファイルをダウンロードし、展開しました。
+
+```bash
+wget https://wordpress.org/latest.tar.gz -O /tmp/wordpress.tar.gz
+tar -xzf /tmp/wordpress.tar.gz -C /tmp
+```
+
+WordPressをWebサイトのディレクトリに配置し、Apacheからアクセスできるよう所有者を変更しました。
+
+```bash
+sudo mkdir -p /var/www/xxx-hbtask/blog
+sudo cp -a /tmp/wordpress/. /var/www/xxx-hbtask/blog/
+sudo chown -R www-data:www-data /var/www/xxx-hbtask/blog
+```
+
+WordPressの動作に必要なPHP拡張機能をインストールし、ApacheのRewriteモジュールを有効化しました。
+
+```bash
+sudo apt install php7.4-curl php7.4-gd php7.4-mbstring php7.4-xml php7.4-zip
+sudo a2enmod rewrite
+sudo systemctl restart apache2
+```
+
 ## 学んだこと・工夫したこと
 
 - VirtualHostを利用することで、1つのApacheサーバー上で複数のWebサイトを公開できることを学びました。

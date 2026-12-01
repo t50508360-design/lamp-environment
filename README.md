@@ -34,7 +34,7 @@ Ubuntu環境にApache、MySQL、PHPを導入し、Webサーバーとデータベ
 - VirtualHostによる2つのWebサイトの公開
   - 名字側のサイト：`yamaguchi-hbtask.local`
     - 表示内容：「こんにちは。ありがとう。」
-  - 名前側のサイト：`（実際に設定した名前）-hbtask.local`
+  - 名前側のサイト：`akito-hbtask.local`
     - 表示内容：「ありがとう。こんにちは。」
 - `/etc/hosts`を編集してローカルドメインを設定
 - ブラウザから各Webサイトへのアクセスを確認

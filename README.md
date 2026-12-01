@@ -310,7 +310,7 @@ sudo systemctl restart apache2
 
 初期構築では、仮のドメイン名として `xxx-hbtask.local` と `yyy-hbtask.local` を使用していました。
 
-課題の指定に合わせ、最終的なドメイン名を以下のように変更しました。
+データベースに登録されている氏名を更新しました。
 
 - `xxx-hbtask.local` → `yamaguchi-hbtask.local`
 - `yyy-hbtask.local` → `akito-hbtask.local`

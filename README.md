@@ -31,8 +31,11 @@ Ubuntu環境にApache、MySQL、PHPを導入し、Webサーバーとデータベ
 
 ### 2. Apacheの構築
 
-- Apacheのインストールと起動設定
 - VirtualHostによる2つのWebサイトの公開
+  - 名字側のサイト：`yamaguchi-hbtask.local`
+    - 表示内容：「こんにちは。ありがとう。」
+  - 名前側のサイト：`（実際に設定した名前）-hbtask.local`
+    - 表示内容：「ありがとう。こんにちは。」
 - `/etc/hosts`を編集してローカルドメインを設定
 - ブラウザから各Webサイトへのアクセスを確認
 
@@ -41,13 +44,19 @@ Ubuntu環境にApache、MySQL、PHPを導入し、Webサーバーとデータベ
 - PHP 7.4のインストール
 - Apache上でPHPを実行するための設定
 - `phpinfo()`による動作確認
+- `phpinfo.php`を名字側のWebサイトのドキュメントルートに配置
+- ブラウザから `http://yamaguchi-hbtask.local/phpinfo.php` にアクセスし、PHPの情報が表示されることを確認
 
 ### 4. MySQLの構築とPHPとの連携
 
 - MySQL 8.0のインストール
-- データベースとテーブルの作成
+- `hbtask`データベースの作成
+- `meibo`テーブルの作成
+  - `number`（INT）
+  - `username`（VARCHAR）
 - 専用ユーザーの作成とアクセス権限の設定
-- PHPからMySQLに接続し、登録したデータをWebページに表示
+- `number`が1のレコードから`username`を取得するSQLを実行
+- PHPからMySQLに接続し、取得した氏名をWebページに表示
 
 ### 5. WordPressの導入
 
@@ -88,9 +97,10 @@ VirtualHostで公開したWebページで日本語が文字化けする問題が
 
 ### 2. ドメイン名の変更
 
-初期動作確認用のドメイン名から、課題で指定されたドメイン名へ変更しました。
+初期動作確認では仮のドメイン名（xxx-hbtask.local、yyy-hbtask.local）を使用しました。
+その後、課題で指定された名字・名前のドメイン名に変更しました。
 
-ApacheのVirtualHost設定ファイル、Webサイトのディレクトリ、`/etc/hosts`の記述を修正し、再設定後にアクセスできることを確認しました。
+ApacheのVirtualHost設定ファイル、Webサイトのディレクトリ、`/etc/hosts`の記述を修正し、変更後のドメイン名で正常にアクセスできることを確認しました。
 
 #### ドメイン名変更後の表示
 
